@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Verification</title>
+    <style>
+        /* Modern Minimalist Base */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Clean White Card Box */
+        .gate-container {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 40px 30px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            box-sizing: border-box;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        /* Modern Inputs */
+        input[type="text"], input[type="date"] {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            font-size: 15px;
+            font-family: inherit;
+            box-sizing: border-box;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        /* Buttons */
+        .standard-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #3b82f6;
+            border: none;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        .standard-btn:hover { background-color: #2563eb; }
+        .next-btn { background-color: #3b82f6; }
+        .open-btn { background-color: #10b981; }
+        .open-btn:hover { background-color: #059669; }
+        .error-msg { color: #ef4444; font-size: 13px; margin-top: 16px; display: none; }
+
+        /* Content Text Box */
+        .info-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 16px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .info-box.alert-box {
+            background-color: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+            text-align: center;
+        }
+
+        /* ================= VPN OVERLAY SCREEN STYLES ================= */
+        .overlay-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            display: none; /* Initially Hidden */
+        }
+
+        .overlay-card {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 360px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .vpn-warn-text {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #b45309;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gate-container" id="ageCheckSection">
+        <h2>Information Checking</h2>
+        <p>ဤချန်နယ်လ်သို့ ဝင်ရောက်ရန် သင်၏ အချက်အလက်များကို ထည့်သွင်းပေးပါ။</p>
+        
+        <div class="input-group">
+            <label for="userName">နာမည် (Name)</label>
+            <input type="text" id="userName" placeholder="သင့်နာမည်ကို ရိုက်ထည့်ပါ">
+        </div>
+
+        <div class="input-group">
+            <label for="birthDate">မွေးသက္ကရာဇ် (ရက် / လ / နှစ်)</label>
+            <input type="date" id="birthDate">
+        </div>
+
+        <button class="standard-btn" onclick="checkAge()">ရှေ့သို့သွားရန်</button>
+        <div id="errorMsg" class="error-msg"></div>
+    </div>
+
+
+    <div class="gate-container" id="successSection" style="display: none;">
+        <h2 style="color: #10b981;">ဝင်ရောက်ခွင့်ရရှိပါပြီ</h2>
+        <p style="margin-bottom: 20px;">မင်္ဂလာပါ <span id="displaySuccessName" style="font-weight: bold; color: #0f172a;"></span>၊ information စစ်ဆေးမှု အောင်မြင်ပါသည်။</p>
+        
+        <div class="info-box">
+             သင့်အချက်အလက်များ မှန်ကန်မှုရှိပါသည်။ ချန်နယ်လ်လင့်ခ်ကို ရယူရန် "ဆက်သွားမည်" ကို နှိပ်ပါ။
+        </div>
+
+        <button class="standard-btn next-btn" onclick="showVpnOverlay()">ဆက်သွားမည်</button>
+    </div>
+
+
+    <div class="overlay-bg" id="vpnOverlay">
+        <div class="overlay-card">
+            <h3 style="color: #b45309; margin-top: 0;">VIP Ads</h3>
+            
+            <div class="vpn-warn-text">
+                ကျနော် Khant ဆီမှာ Myanmar Leak / Solo / Homemade / ကျောင်းသူ / tt ဆယ်လီ စတဲ့ကားတွေကို 10K (10,000MMK) ထဲနဲ့ တစ်သက်တာ (Lifetime) VIP ဝင်ရောက်နိုင်ပါပြီ။
+
+Promotion အနေနဲ့
+ကိုယ့်သူငယ်ချင်းကိုပါ တစ်ပါတည်း ဖိတ်ခေါ်ပြီး အတူတူ ဝယ်ယူမယ်ဆိုရင်တော့ VIP ဝင်ကြေး 5K (5,000 MMK) စီပဲ ကျသင့်မှာ ဖြစ်ပါတယ်။
+သူငယ်ချင်းတစ်ယောက် ဖိတ်ခေါ်ပြီး (၂) ယောက်တွဲ ဝယ်ယူရုံနဲ့ 5K စီပဲ ကျသင့်မှာပါ။
+နှစ်ယောက်လုံးအတွက် တစ်သက်တာ (Lifetime) VIP Access ရရှိမှာ ဖြစ်ပါတယ်။
+
+1 သောင်းတန် VIP ကို 5 ထောင်ထဲနဲ့ ရမယ့် Promotion မကုန်ခင်မို့ အခုပဲ သူငယ်ချင်းကို လက်တို့ပြီး VIP လာရောက်ဝယ်ယူလိုက်တော့နော်
+
+ဝယ်ယူရန် - t.me/MrKhant_Official
+            </div>
+
+            <button class="standard-btn" style="background-color: #d97706;" onclick="closeOverlayAndGoToPage3()">Skip</button>
+        </div>
+    </div>
+
+
+    <div class="gate-container" id="finalLinkSection" style="display: none;">
+        <h2>ချန်နယ်လ်သို့ ဝင်ရောက်ရန်</h2>
+        <p style="margin-bottom: 20px;">အောက်ပါခလုတ်ကို နှိပ်ပြီး ဝင်ရောက်နိုင်ပါပြီ။</p>
+
+        <div class="info-box">
+            18+ Game File တွေတင်တဲ့ Channel ဘဲဖြစ်ပါတယ်။
+        </div>
+
+        <button class="standard-btn open-btn" onclick="goToTelegram()">OPEN</button>
+    </div>
+
+
+    <div class="gate-container" id="deniedSection" style="display: none;">
+        <h2 style="color: #ef4444;">ဝင်ရောက်ခွင့်မရှိပါ</h2>
+        <p style="margin-bottom: 20px;">စိတ်မကောင်းပါဘူး <span id="displayDeniedName" style="font-weight: bold; color: #0f172a;"></span></p>
+        
+        <div class="info-box alert-box" id="deniedMessage">
+            သင်သည် အသက်မပြည့်သေးသဖြင့် ဤချန်နယ်လ်သို့ ဝင်ရောက်ခွင့်မရှိပါ။
+        </div>
+    </div>
+
+    <script>
+        const telegramLink = "https://t.me/+7zyz4zGN6YU0ZTY1";
+
+        window.onload = function() {
+            const isVerified = localStorage.getItem('ageVerified');
+            const savedName = localStorage.getItem('userName');
+            if (isVerified === 'true' && savedName) {
+                showFinalPage(savedName);
+            }
+        };
+
+        function checkAge() {
+            const nameInput = document.getElementById('userName').value.trim();
+            const birthDateInput = document.getElementById('birthDate').value;
+            const errorElement = document.getElementById('errorMsg');
+            
+            if (!nameInput || !birthDateInput) {
+                errorElement.innerText = "အချက်အလက်များကို အကုန်ဖြည့်ပေးပါ။";
+                errorElement.style.display = "block";
+                return;
+            }
+
+            const today = new Date();
+            const birthDate = new Date(birthDateInput);
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDifference = today.getMonth() - birthDate.getMonth();
+            if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+
+            if (age >= 18) {
+                localStorage.setItem('ageVerified', 'true');
+                localStorage.setItem('userName', nameInput);
+                showSuccessPage(nameInput);
+            } else {
+                showDeniedPage(nameInput, age);
+            }
+        }
+
+        function showSuccessPage(name) {
+            document.getElementById('ageCheckSection').style.display = 'none';
+            document.getElementById('deniedSection').style.display = 'none';
+            document.getElementById('finalLinkSection').style.display = 'none';
+            document.getElementById('displaySuccessName').innerText = name;
+            document.getElementById('successSection').style.display = 'block';
+        }
+
+        // Overlay ပေါ်အောင်လုပ်ခြင်း
+        function showVpnOverlay() {
+            document.getElementById('vpnOverlay').style.display = 'flex';
+        }
+
+        // Overlay ကိုပိတ်ပြီး Page 3 သို့သွားခြင်း
+        function closeOverlayAndGoToPage3() {
+            document.getElementById('vpnOverlay').style.display = 'none';
+            document.getElementById('successSection').style.display = 'none';
+            document.getElementById('finalLinkSection').style.display = 'block';
+        }
+
+        function showFinalPage(name) {
+            document.getElementById('ageCheckSection').style.display = 'none';
+            document.getElementById('deniedSection').style.display = 'none';
+            document.getElementById('successSection').style.display = 'none';
+            document.getElementById('finalLinkSection').style.display = 'block';
+        }
+
+        function showDeniedPage(name, calculatedAge) {
+            document.getElementById('ageCheckSection').style.display = 'none';
+            document.getElementById('successSection').style.display = 'none';
+            document.getElementById('finalLinkSection').style.display = 'none';
+            
+            document.getElementById('displayDeniedName').innerText = name + "။";
+            document.getElementById('deniedMessage').innerText = "သင်သည် အသက် " + calculatedAge + " နှစ်သာ ရှိသေးသဖြင့် ဤချန်နယ်လ်သို့ ဝင်ရောက်ရန် အသက်မပြည့်သေးပါ။ အသက် ၁၈ နှစ် ပြည့်မှသာ ဝင်ရောက်နိုင်ပါမည်။";
+            document.getElementById('deniedSection').style.display = 'block';
+        }
+
+        function goToTelegram() {
+            window.location.href = telegramLink;
+        }
+    </script>
+</body>
+</html>
